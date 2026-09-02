@@ -152,6 +152,12 @@ The final report must show both:
 - Smoothed control-envelope metrics, used for PI selection.
 - Raw per-cycle peak-point movement at 100 ns and 25 ns, used to disclose numerical timing resolution.
 
+### Numerical-resolution acceptance clarification
+
+The completed 75-case 100 ns grid showed that every stable candidate retained a coherent raw common-peak platform close to `Vin/L * 100 ns`: 0.710 A at 260 V, 0.920 A at 335 V, and 1.131 A at 410 V. This prevents a strict raw `0.5 A` decision at the screening step even after the specified 16-cycle average. Genuine high-gain limit cycles remained distinguishable at 2.2--2.5 A.
+
+Therefore the 100 ns coarse, local, and Stage 2 runs retain the raw metric and use `max(0, measured_pp - Vin/L*TsPlant)` only for screening and ranking. The final 25 ns cases do not receive this allowance: each input must meet the original raw common-envelope limit of 0.5 A, the raw Vout-envelope limit of 0.5 V, and the 150 ms sustained-settling limit. This clarification is based on solver-resolution evidence and does not change the controller.
+
 ## Deliverables
 
 - Reproducible R2022a voltage-loop scan entry point.
