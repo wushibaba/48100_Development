@@ -56,12 +56,28 @@ A candidate is eligible only if all six cases pass the existing model checks:
 - No missing QH frame or model fault occurs.
 - Existing startup and dynamic voltage bounds pass.
 
+## Cut-load emphasis
+
+The 50 ms transition from 15 kW to zero load is a primary selection criterion, not merely part of a generic load-step pass flag. The old metric that returned the first in-band sample immediately after the event must not be used because it can report recovery before the output voltage has had time to overshoot.
+
+For each candidate and input voltage, record:
+
+- Maximum Vout between the 50 ms unload event and the 75 ms reload event.
+- Maximum internal Boost_Vout_Sen voltage in the same window and margin to the 590 V comparator threshold.
+- Time of the unload voltage peak.
+- True unload settling time, defined from 50 ms until the last out-of-band sample followed by continuous in-band operation through the remainder of the unload window.
+- Three-phase cycle peak current immediately before and after unloading.
+- Peak-current reference and planned QH/QL duty response during unloading.
+
+Apply the same sustained-in-band definition to the 75 ms reload event. The selected winner must include dedicated 45--65 ms cut-load waveform exports at 260 V, 335 V, and 410 V.
+
 The report must additionally expose, but not misuse as a standalone pass criterion:
 
 - Actual phase-current maximum and settled valley current.
 - Adjacent-cycle and two-cycle peak-current deltas.
 - Minimum sampled CMP threshold and its zero fraction.
 - Startup entry/hold time and dynamic recovery time.
+- Explicit unload Vout/Vboost peak, peak time, sustained settling time, and current decay.
 
 ## Selection rule
 
