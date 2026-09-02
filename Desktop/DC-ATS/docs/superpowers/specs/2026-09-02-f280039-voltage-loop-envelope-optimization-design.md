@@ -20,20 +20,29 @@ Voltage-loop divider candidates:
 
 These correspond to 20 kHz, 10 kHz, and 5 kHz at the fixed 80 kHz switching rate. Divider 1 and divider 2 are excluded.
 
-PI candidates:
+Coarse PI candidates:
 
 ```text
-Kp = 0.20, 0.25, 0.30 A/V
-Ki = 150, 225, 300 A/(V*s)
+Kp = 0.15, 0.20, 0.25, 0.30, 0.35 A/V
+Ki = 100, 175, 250, 325, 400 A/(V*s)
 ```
 
-For each divider, also run the existing `Kp=0.30`, `Ki=400` baseline. The controller continues to implement the integral increment as `Ki * error * voltage_loop_Ts`; therefore changing the divider changes the discrete update period without silently changing the continuous-time Ki definition.
+The existing `Kp=0.30`, `Ki=400` setting is naturally included in this grid. The controller continues to implement the integral increment as `Ki * error * voltage_loop_Ts`; therefore changing the divider changes the discrete update period without silently changing the continuous-time Ki definition.
 
-The first-stage matrix contains 30 candidates:
+The coarse matrix contains 75 candidates:
 
 ```text
-3 dividers * (3 Kp * 3 Ki + 1 baseline)
+3 dividers * 5 Kp * 5 Ki
 ```
+
+After coarse screening, take the best five eligible coarse candidates and generate a local grid around each one:
+
+```text
+Kp_local = Kp_coarse + {-0.025, 0, +0.025} A/V
+Ki_local = Ki_coarse + {-50, 0, +50} A/(V*s)
+```
+
+Remove combinations already present in the coarse grid and remove duplicates produced by overlapping neighborhoods. This creates no more than 45 additional simulations. Divider is not changed inside a local neighborhood. Rank local candidates by the same gates and lexicographic metrics as the coarse candidates. The best three distinct divider/Kp/Ki combinations across the combined coarse and local results advance to Stage 2.
 
 ## Fixed controls
 
@@ -87,7 +96,7 @@ Also record, without substituting them for the common-envelope limits:
 
 ## Stage 1: 260 V long steady screening
 
-Run all 30 candidates at the worst startup input of 260 V:
+Run the 75 coarse candidates and no more than 45 locally refined candidates at the worst startup input of 260 V:
 
 ```text
 0 ms: cold loaded start with 15 kW and 3000 uF
@@ -111,7 +120,7 @@ Rank eligible candidates lexicographically by:
 3. Lowest steady Vout envelope peak-to-peak value.
 4. Lowest maximum phase current.
 
-Advance the best three distinct divider/Kp/Ki combinations.
+Use the coarse ranking to seed the five local neighborhoods. After local refinement, advance the best three distinct divider/Kp/Ki combinations from the combined result set.
 
 ## Stage 2: three-input full-flow verification
 
@@ -146,7 +155,7 @@ The final report must show both:
 ## Deliverables
 
 - Reproducible R2022a voltage-loop scan entry point.
-- CSV and MAT files for all Stage 1 candidates.
+- CSV and MAT files for all Stage 1 coarse and locally refined candidates.
 - CSV and MAT files for all Stage 2 finalist cases.
 - Three final 25 ns full-flow MAT cases.
 - A continuous full-time waveform for each final input case covering startup, long steady operation, unload, and reload.
